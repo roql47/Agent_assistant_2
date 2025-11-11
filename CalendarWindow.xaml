@@ -1,0 +1,390 @@
+    <Window x:Class="AgentAssistant.CalendarWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        Title="일정 캘린더" 
+        Height="800" 
+        Width="1000"
+        Topmost="True"
+        ResizeMode="CanResize"
+        AllowsTransparency="True"
+        WindowStyle="None"
+        Background="Transparent">
+    
+    <Window.Resources>
+        <Style x:Key="NavButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#6C5CE7"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="5"
+                                Padding="5">
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                            VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#5F4FD1"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+    
+    <Border x:Name="MainBorder"
+            Background="White" 
+            CornerRadius="0" 
+            Margin="15"
+            BorderThickness="1"
+            BorderBrush="#E0E0E0">
+        <Border.Effect>
+            <DropShadowEffect Color="Black" BlurRadius="20" ShadowDepth="0" Opacity="0.3"/>
+        </Border.Effect>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            
+            <!-- 헤더 -->
+            <Border x:Name="HeaderBorder"
+                    Grid.Row="0" 
+                    Background="#6C5CE7" 
+                    CornerRadius="0"
+                    Padding="15,10"
+                    MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="일정 캘린더" 
+                                   FontSize="18"
+                                   FontWeight="Bold"
+                                   Foreground="White"
+                                   VerticalAlignment="Center"/>
+                        <TextBlock x:Name="SyncStatusIndicator"
+                                   Text=""
+                                   FontSize="12"
+                                   Foreground="White"
+                                   VerticalAlignment="Center"
+                                   Margin="10,0,0,0"
+                                   ToolTip="동기화 상태"/>
+                        
+                        <!-- 부서 선택 드롭다운 -->
+                        <Border x:Name="DepartmentSelectorBorder"
+                                Background="White" 
+                                CornerRadius="5" 
+                                Padding="8,5" 
+                                Margin="20,0,0,0"
+                                Visibility="Visible">
+                            <StackPanel Orientation="Horizontal">
+                                
+                                <!-- 검색 TextBox -->
+                                <TextBox x:Name="DepartmentSearchBox"
+                                         Width="200"
+                                         Height="25"
+                                         VerticalContentAlignment="Center"
+                                         Padding="5,0"
+                                         FontSize="12"
+                                         BorderThickness="1"
+                                         BorderBrush="#DDD"
+                                         Background="White"
+                                         TextChanged="DepartmentSearchBox_TextChanged"
+                                         Visibility="Collapsed">
+                                    <TextBox.Style>
+                                        <Style TargetType="TextBox">
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="TextBox">
+                                                        <Border Background="{TemplateBinding Background}"
+                                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                                CornerRadius="3">
+                                                            <Grid>
+                                                                <ScrollViewer x:Name="PART_ContentHost" 
+                                                                             Margin="5,0"/>
+                                                                <TextBlock Text="부서 검색..."
+                                                                          Foreground="#999"
+                                                                          FontSize="12"
+                                                                          VerticalAlignment="Center"
+                                                                          Margin="5,0"
+                                                                          IsHitTestVisible="False">
+                                                                    <TextBlock.Style>
+                                                                        <Style TargetType="TextBlock">
+                                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding Text, RelativeSource={RelativeSource TemplatedParent}}" Value="">
+                                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </TextBlock.Style>
+                                                                </TextBlock>
+                                                            </Grid>
+                                                        </Border>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </TextBox.Style>
+                                </TextBox>
+                                
+                                <ComboBox x:Name="DepartmentSelectorComboBox"
+                                          MinWidth="180"
+                                          DisplayMemberPath="Name"
+                                          SelectedValuePath="Id"
+                                          SelectionChanged="DepartmentSelector_SelectionChanged"
+                                          FontSize="13"
+                                          BorderThickness="0"
+                                          Background="Transparent"/>
+                                
+                                <!-- 검색 토글 버튼 -->
+                                <Button x:Name="SearchToggleButton"
+                                        FontSize="11"
+                                        Width="50"
+                                        Height="28"
+                                        Background="#6C5CE7"
+                                        Foreground="White"
+                                        BorderThickness="0"
+                                        Cursor="Hand"
+                                        Click="SearchToggleButton_Click"
+                                        ToolTip="부서 검색"
+                                        Margin="5,0,0,0">
+                                    <Button.Content>
+                                        <TextBlock Text="검색" FontWeight="Bold"/>
+                                    </Button.Content>
+                                    <Button.Style>
+                                        <Style TargetType="Button">
+                                            <Setter Property="Background" Value="#6C5CE7"/>
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border Background="{TemplateBinding Background}"
+                                                                CornerRadius="4"
+                                                                BorderThickness="0">
+                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Border>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                            <Style.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter Property="Background" Value="#5F4FD1"/>
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                                
+                                <!-- 즐겨찾기 버튼 -->
+                                <Border x:Name="FavoriteButton"
+                                        Width="28"
+                                        Height="28"
+                                        Background="Transparent"
+                                        Cursor="Hand"
+                                        MouseLeftButtonDown="FavoriteButton_Click"
+                                        ToolTip="즐겨찾기 추가/제거"
+                                        Margin="5,0,0,0">
+                                    <TextBlock x:Name="FavoriteIcon"
+                                               Text="*"
+                                               FontSize="18"
+                                               FontFamily="Segoe UI Emoji"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               Foreground="#999"/>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                    
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <!-- 최소화 버튼 -->
+                        <Button Content="_" 
+                                Width="30" 
+                                Height="30"
+                                Background="Transparent"
+                                Foreground="White"
+                                BorderThickness="0"
+                                FontSize="16"
+                                Cursor="Hand"
+                                Margin="0,0,5,0"
+                                Click="Minimize_Click">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border Background="{TemplateBinding Background}" 
+                                                        CornerRadius="5">
+                                                    <ContentPresenter HorizontalAlignment="Center" 
+                                                                    VerticalAlignment="Center"/>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#33FFFFFF"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        
+                        <!-- 최대화/복원 버튼 -->
+                        <Button x:Name="MaximizeButton"
+                                Content="[]" 
+                                Width="30" 
+                                Height="30"
+                                Background="Transparent"
+                                Foreground="White"
+                                BorderThickness="0"
+                                FontSize="16"
+                                Cursor="Hand"
+                                Margin="0,0,5,0"
+                                Click="Maximize_Click">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border Background="{TemplateBinding Background}" 
+                                                        CornerRadius="5">
+                                                    <ContentPresenter HorizontalAlignment="Center" 
+                                                                    VerticalAlignment="Center"/>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#33FFFFFF"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        
+                        <!-- 닫기 버튼 -->
+                        <Button Content="X" 
+                                Width="30" 
+                                Height="30"
+                                Background="Transparent"
+                                Foreground="White"
+                                BorderThickness="0"
+                                FontSize="18"
+                                Cursor="Hand"
+                                Click="Close_Click">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border Background="{TemplateBinding Background}" 
+                                                        CornerRadius="5">
+                                                    <ContentPresenter HorizontalAlignment="Center" 
+                                                                    VerticalAlignment="Center"/>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#33FFFFFF"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+            
+            <!-- 월/년 선택 및 네비게이션 -->
+            <Border x:Name="NavigationBorder"
+                    Grid.Row="1" 
+                    Background="#F5F5F5" 
+                    Padding="15,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    
+                    <Button Grid.Column="0" 
+                            Content="&lt;" 
+                            Width="40" 
+                            Height="35"
+                            Click="PrevMonth_Click"
+                            Style="{StaticResource NavButtonStyle}"/>
+                    
+                    <TextBlock Grid.Column="1"
+                               x:Name="CurrentMonthText"
+                               Text="2024년 10월" 
+                               FontSize="16"
+                               FontWeight="SemiBold"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"/>
+                    
+                    <Button Grid.Column="2" 
+                            Content="&gt;" 
+                            Width="40" 
+                            Height="35"
+                            Click="NextMonth_Click"
+                            Style="{StaticResource NavButtonStyle}"/>
+                </Grid>
+            </Border>
+            
+            <!-- 캘린더 그리드 -->
+            <Grid Grid.Row="2" Margin="15">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                
+                <!-- 요일 헤더 -->
+                <Grid x:Name="WeekdayHeader" Grid.Row="0" Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    
+                    <TextBlock x:Name="SundayText" Grid.Column="0" Text="일" Foreground="#E74C3C" FontWeight="Bold" HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="MondayText" Grid.Column="1" Text="월" FontWeight="Bold" HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="TuesdayText" Grid.Column="2" Text="화" FontWeight="Bold" HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="WednesdayText" Grid.Column="3" Text="수" FontWeight="Bold" HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="ThursdayText" Grid.Column="4" Text="목" FontWeight="Bold" HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="FridayText" Grid.Column="5" Text="금" FontWeight="Bold" HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="SaturdayText" Grid.Column="6" Text="토" Foreground="#3498DB" FontWeight="Bold" HorizontalAlignment="Center"/>
+                </Grid>
+                
+                <!-- 날짜 그리드 -->
+                <ItemsControl Grid.Row="1" x:Name="CalendarGrid">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="7" Rows="6"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>
+
