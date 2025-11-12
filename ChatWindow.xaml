@@ -1,0 +1,482 @@
+<Window x:Class="AgentAssistant.ChatWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="💬 중앙대학교 광명병원 AI 비서" 
+        Height="600" 
+        Width="500"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="CanResize"
+        MinHeight="400"
+        MinWidth="400">
+    
+    <Window.Resources>
+        <!-- 사용자 메시지 스타일 -->
+        <Style x:Key="UserMessageStyle" TargetType="Border">
+            <Setter Property="Background" Value="#6C5CE7"/>
+            <Setter Property="CornerRadius" Value="15,15,0,15"/>
+            <Setter Property="Padding" Value="15,10"/>
+            <Setter Property="Margin" Value="50,5,10,5"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="MaxWidth" Value="350"/>
+        </Style>
+        
+        <!-- AI 메시지 스타일 -->
+        <Style x:Key="AIMessageStyle" TargetType="Border">
+            <Setter Property="Background" Value="#F0F0F0"/>
+            <Setter Property="CornerRadius" Value="15,15,15,0"/>
+            <Setter Property="Padding" Value="15,10"/>
+            <Setter Property="Margin" Value="10,5,10,5"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="MaxWidth" Value="450"/>
+        </Style>
+    </Window.Resources>
+    
+    <Border Background="White" 
+            CornerRadius="10" 
+            BorderThickness="1"
+            BorderBrush="#E0E0E0">
+        <Border.Effect>
+            <DropShadowEffect Color="Black" BlurRadius="20" ShadowDepth="0" Opacity="0.3"/>
+        </Border.Effect>
+        
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            
+            <!-- 헤더 -->
+            <Border Grid.Row="0" 
+                    Background="#6C5CE7" 
+                    CornerRadius="10,10,0,0"
+                    Padding="15,10"
+                    MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    
+                    <TextBlock Grid.Column="0"
+                               Text="💬 중앙대학교 광명병원 AI 비서" 
+                               FontSize="16"
+                               FontWeight="Bold"
+                               Foreground="White"
+                               VerticalAlignment="Center"/>
+                    
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <!-- 웹검색 토글 버튼 -->
+                        <Button x:Name="WebSearchToggleButton"
+                                Content="🌐" 
+                                Width="30" 
+                                Height="30"
+                                Background="#CCC"
+                                Foreground="White"
+                                BorderThickness="0"
+                                FontSize="16"
+                                Cursor="Hand"
+                                Margin="0,0,5,0"
+                                Click="WebSearchToggle_Click"
+                                ToolTip="웹검색 (클릭하여 켜기/끄기)">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border Background="{TemplateBinding Background}" 
+                                                        CornerRadius="5">
+                                                    <ContentPresenter HorizontalAlignment="Center" 
+                                                                    VerticalAlignment="Center"/>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Opacity" Value="0.8"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        
+                        <!-- 도움말 버튼 -->
+                        <Button Content="?" 
+                                Width="30" 
+                                Height="30"
+                                Background="Transparent"
+                                Foreground="White"
+                                BorderThickness="0"
+                                FontSize="16"
+                                FontWeight="Bold"
+                                Cursor="Hand"
+                                Margin="0,0,5,0"
+                                Click="Help_Click"
+                                ToolTip="도움말">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border Background="{TemplateBinding Background}" 
+                                                        CornerRadius="5">
+                                                    <ContentPresenter HorizontalAlignment="Center" 
+                                                                    VerticalAlignment="Center"/>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#33FFFFFF"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        
+                        <!-- 닫기 버튼 -->
+                        <Button Content="X" 
+                                Width="30" 
+                                Height="30"
+                                Background="Transparent"
+                                Foreground="White"
+                                BorderThickness="0"
+                                FontSize="18"
+                                Cursor="Hand"
+                                Click="Close_Click">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border Background="{TemplateBinding Background}" 
+                                                        CornerRadius="5">
+                                                    <ContentPresenter HorizontalAlignment="Center" 
+                                                                    VerticalAlignment="Center"/>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#33FFFFFF"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+            
+            <!-- 부서 선택 영역 -->
+            <Border Grid.Row="1"
+                    Background="White"
+                    BorderBrush="#E0E0E0"
+                    BorderThickness="0,0,0,1"
+                    Padding="15,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    
+                    <TextBlock Grid.Column="0"
+                               Text="📚 부서 지침:"
+                               FontSize="12"
+                               FontWeight="Bold"
+                               Foreground="#666"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,0"/>
+                    
+                    <ComboBox x:Name="DepartmentComboBox"
+                              Grid.Column="1"
+                              FontSize="12"
+                              Padding="8,5"
+                              Background="White"
+                              SelectionChanged="DepartmentComboBox_SelectionChanged">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding name}"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </Grid>
+            </Border>
+            
+            <!-- 채팅 메시지 영역 -->
+            <ScrollViewer Grid.Row="2" 
+                         x:Name="ChatScrollViewer"
+                         VerticalScrollBarVisibility="Auto"
+                         Padding="10"
+                         Background="#FAFAFA">
+                <StackPanel x:Name="ChatPanel">
+                    <!-- 환영 메시지 -->
+                    <Border Style="{StaticResource AIMessageStyle}" Margin="10,10,50,10">
+                        <TextBlock TextWrapping="Wrap" Foreground="#333">
+                            <Run FontWeight="Bold">안녕하세요! 중앙대학교 광명병원 AI 비서입니다.</Run>
+                            <LineBreak/>
+                            <LineBreak/>
+                            <Run>파일 읽기/쓰기, 검색, 문서 분석을 도와드릴 수 있습니다.</Run>
+                            <LineBreak/>
+                            <LineBreak/>
+                            <Run FontWeight="Bold" FontSize="11" Foreground="#666">📂 지원 파일 형식:</Run>
+                            <LineBreak/>
+                            <Run FontSize="11" Foreground="#666">• 엑셀 (.xlsx, .xls)</Run>
+                            <LineBreak/>
+                            <Run FontSize="11" Foreground="#666">• Word (.docx)</Run>
+                            <LineBreak/>
+                            <Run FontSize="11" Foreground="#666">• PowerPoint (.pptx)</Run>
+                            <LineBreak/>
+                            <Run FontSize="11" Foreground="#666">• PDF (.pdf)</Run>
+                            <LineBreak/>
+                            <Run FontSize="11" Foreground="#666">• 한글 (.hwp)</Run>
+                            <LineBreak/>
+                            <LineBreak/>
+                            <Run FontStyle="Italic" FontSize="11" Foreground="#666">예시:</Run>
+                            <LineBreak/>
+                            <Run FontSize="11" Foreground="#666">• "sales.xlsx 파일 읽고 분석해줘"</Run>
+                            <LineBreak/>
+                            <Run FontSize="11" Foreground="#666">• "report.docx 요약해줘"</Run>
+                            <LineBreak/>
+                            <Run FontSize="11" Foreground="#666">• "presentation.pptx 내용 정리해줘"</Run>
+                        </TextBlock>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+            
+            <!-- 로딩 인디케이터 -->
+            <Border Grid.Row="3" 
+                    x:Name="LoadingIndicator"
+                    Background="#F0F0F0"
+                    Padding="10"
+                    Visibility="Collapsed">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <TextBlock Text="💭" FontSize="16" Margin="0,0,5,0"/>
+                    <TextBlock x:Name="LoadingText" 
+                               Text="응답 생성 중..." 
+                               FontSize="12" 
+                               Foreground="#666"
+                               VerticalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+            
+            <!-- 입력 영역 -->
+            <Border Grid.Row="4" 
+                    Background="White" 
+                    BorderBrush="#E0E0E0"
+                    BorderThickness="0,1,0,0"
+                    Padding="10"
+                    CornerRadius="0,0,10,10">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    
+                    <!-- 첨부된 파일 표시 영역 -->
+                    <Border x:Name="AttachedFilesPanel"
+                            Grid.Row="0"
+                            Background="#F8F8F8"
+                            BorderBrush="#DDD"
+                            BorderThickness="1"
+                            CornerRadius="5"
+                            Padding="10"
+                            Margin="0,0,0,10"
+                            Visibility="Collapsed">
+                        <StackPanel>
+                            <TextBlock Text="📎 첨부된 파일 (이 내용을 기반으로 답변합니다)"
+                                      FontSize="11"
+                                      FontWeight="Bold"
+                                      Foreground="#666"
+                                      Margin="0,0,0,5"/>
+                            <TextBlock x:Name="AttachedFileNameText"
+                                      FontSize="11"
+                                      Foreground="#333"
+                                      TextWrapping="Wrap"/>
+                            <Button x:Name="RemoveAttachmentButton"
+                                    Content="✕ 제거"
+                                    HorizontalAlignment="Right"
+                                    Padding="8,4"
+                                    FontSize="10"
+                                    Margin="0,5,0,0"
+                                    Background="#FF6B6B"
+                                    Foreground="White"
+                                    BorderThickness="0"
+                                    Cursor="Hand"
+                                    Click="RemoveAttachment_Click">
+                                <Button.Style>
+                                    <Style TargetType="Button">
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border Background="{TemplateBinding Background}" 
+                                                            CornerRadius="3"
+                                                            Padding="{TemplateBinding Padding}">
+                                                        <ContentPresenter HorizontalAlignment="Center" 
+                                                                        VerticalAlignment="Center"/>
+                                                    </Border>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                        <Style.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter Property="Background" Value="#EE5A52"/>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                    
+                    <!-- 입력 컨트롤 -->
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        
+                        <!-- 파일 첨부 버튼 -->
+                        <Button x:Name="AttachFileButton"
+                                Grid.Column="0"
+                                Content="📎"
+                                Width="40"
+                                Height="40"
+                                Margin="0,0,5,0"
+                                Background="#F0F0F0"
+                                Foreground="#333"
+                                BorderThickness="0"
+                                FontSize="18"
+                                Cursor="Hand"
+                                Click="AttachFile_Click"
+                                ToolTip="파일 첨부 (PDF, Excel, Word, PPT, HWP)">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border Background="{TemplateBinding Background}" 
+                                                        CornerRadius="5">
+                                                    <ContentPresenter HorizontalAlignment="Center" 
+                                                                    VerticalAlignment="Center"/>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#E0E0E0"/>
+                                        </Trigger>
+                                        <Trigger Property="IsEnabled" Value="False">
+                                            <Setter Property="Background" Value="#F8F8F8"/>
+                                            <Setter Property="Foreground" Value="#CCC"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                    
+                    <TextBox x:Name="InputTextBox"
+                             Grid.Column="1"
+                             Text=""
+                             FontSize="13"
+                             Padding="10"
+                             VerticalAlignment="Center"
+                             BorderThickness="1"
+                             BorderBrush="#DDD"
+                             Background="White"
+                             TextWrapping="Wrap"
+                             AcceptsReturn="False"
+                             MaxHeight="100"
+                             KeyDown="InputTextBox_KeyDown">
+                        <TextBox.Style>
+                            <Style TargetType="TextBox">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="TextBox">
+                                            <Border Background="{TemplateBinding Background}"
+                                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                                    CornerRadius="5">
+                                                <Grid>
+                                                    <ScrollViewer x:Name="PART_ContentHost" 
+                                                                 Margin="5"/>
+                                                    <TextBlock Text="메시지를 입력하세요... (Enter로 전송)"
+                                                              Foreground="#999"
+                                                              FontSize="13"
+                                                              VerticalAlignment="Center"
+                                                              Margin="10,0"
+                                                              IsHitTestVisible="False">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Text, RelativeSource={RelativeSource TemplatedParent}}" Value="">
+                                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </Grid>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </TextBox.Style>
+                    </TextBox>
+                    
+                    <Button x:Name="SendButton"
+                            Grid.Column="2"
+                            Content="전송"
+                            Width="70"
+                            Height="40"
+                            Margin="10,0,0,0"
+                            Background="#6C5CE7"
+                            Foreground="White"
+                            BorderThickness="0"
+                            FontSize="14"
+                            FontWeight="Bold"
+                            Cursor="Hand"
+                            Click="SendButton_Click">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="{TemplateBinding Background}" 
+                                                    CornerRadius="5">
+                                                <ContentPresenter HorizontalAlignment="Center" 
+                                                                VerticalAlignment="Center"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#5F4FD1"/>
+                                    </Trigger>
+                                    <Trigger Property="IsEnabled" Value="False">
+                                        <Setter Property="Background" Value="#CCC"/>
+                                        <Setter Property="Foreground" Value="#999"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>
+
