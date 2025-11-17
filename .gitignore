@@ -1,0 +1,101 @@
+## .NET Core / Visual Studio
+
+# User-specific files
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build results
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+# Visual Studio cache/options
+.vs/
+.vscode/
+
+# Visual Studio profiler
+*.psess
+*.vsp
+*.vspx
+*.sap
+
+# ReSharper
+_ReSharper*/
+*.[Rr]e[Ss]harper
+*.DotSettings.user
+
+# NuGet Packages
+*.nupkg
+*.snupkg
+**/[Pp]ackages/*
+
+# NuGet Symbol Packages
+*.snupkg
+
+# .NET Core
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# Publish folder
+**/[Pp]ublish/
+
+# Windows image file caches
+Thumbs.db
+ehthumbs.db
+
+# Folder config file
+Desktop.ini
+
+# Recycle Bin
+$RECYCLE.BIN/
+
+# VS Code
+.vscode/*
+
+# Rider
+.idea/
+*.sln.iml
+
+# Mac
+.DS_Store
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+
+# Sensitive data (보안 - 쿠키, 로그인 정보, 개인 데이터)
+manual_cookies.json
+manual_cookies.dat
+manual_cookies*.json
+login_info.json
+login.txt
+send.txt
+recieve.txt
+reciece2.txt
+calendar_events.json
+mail_page_*.html
+
+# 환경변수 파일
+.env
+api_keys.env
+*.env
+.env.local
+.env.*.local
+
+
